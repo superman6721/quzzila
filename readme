@@ -1,0 +1,24 @@
+this is the first step of quizzla project (quiz app)
+// html css js mysql php bootstrap fontawesome;
+
+-currently finish step
+    Login and Register
+
+//middle ware
+    (can't go to login and register after login in home page);
+    (can't go to home page if u dont login or register account);
+    (controlled with session php);
+
+//Error Message 
+    login 
+        ->(email empty or name empty )
+        ->(email wrong or name wrong or account does not exist)
+    Register 
+        ->(email empty or name empty )
+        ->(email already exist prevent from spaming email same account); 
+
+//old value (after submiting the btn if something worng old value is show);
+//dark mode and light mode with local store;
+
+
+
