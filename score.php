@@ -3,11 +3,17 @@
 session_start();
 $data = json_decode(file_get_contents('php://input'), true);
 
-if (isset($data['ts'], $data['name'])) {
+if (isset($data['ts'])) {
 
+    $getQuery = 'SELECT HightestScore FROM user WHERE id = ?';
+    $r = $pdo->prepare($getQuery);
+    $r->execute([$_SESSION['id']]);
+    $currentTotlaScore = $r->fetch(PDO::FETCH_ASSOC);
+    
     $query = "UPDATE user SET HightestScore = ? WHERE id = ?";
     $res = $pdo->prepare($query);
-    $res->execute([$data['ts'], $_SESSION['id']]);
+    $newTotlaScore = $data['ts'] + $currentTotlaScore['HightestScore'];
+    $res->execute([$newTotlaScore, $_SESSION['id']]);
 
     print_r($data);
 
@@ -16,3 +22,4 @@ if (isset($data['ts'], $data['name'])) {
 }
 
 ?>
+

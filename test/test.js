@@ -1,8 +1,5 @@
 
-let user = {
-    'user' : "paing",
-    'password': '1243'
-};
+let user = {user:'paing'}
 
 fetch('test.php', {
     'method':"POST",

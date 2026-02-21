@@ -43,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !empty($_POST['name']) && !empty($_P
         }
         $_SESSION['name'] = $userName['name'];
         $_SESSION['email'] = $userEmail['email'];
-        
-
+          header("Location: home.php"); 
+        exit();
     } 
 
 }

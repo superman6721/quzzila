@@ -1,5 +1,6 @@
 const questionAndAnswer = document.getElementById('questionAndAnswer');
 const nextBtn = document.getElementById("nextBtn");
+
 let quizes = [];
 let quizIndex = 0;
 let count = 1;
@@ -10,117 +11,129 @@ async function loadQuestions() {
     const res = await fetch('getQuestion.php');
     const data = await res.json();
     quizes = data;    
-}
+};
 
-// loadQuestions();
+async function getTotalScore() {
+    const response = await fetch('totalScore.php');
+    const data = await response.json();
+    const updateTotalScore = data[0]['HightestScore'];
+    return updateTotalScore;
+};
+
+function showQuestion () {
+    const choices = JSON.parse(quizes[quizIndex].choices);   
+    let choiceBox = ''
+    nextBtn.style.display = 'none';
+    choices.forEach(c => {
+        choiceBox += `<button class="choice border rounded text-center fs-6 align-content-center d-block ">${c}</button>`;
+    });
+    questionAndAnswer.innerHTML = `
+                        <div class="question m-3 fs-5 mt-3"> ${count}.  
+                            ${quizes[quizIndex].question}
+                            <button id="speakBtn" class='btn border'><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                        <div class="choicesBox m-4 row">
+                            ${choiceBox}
+                        </div>
+                        `;
+
+    const speakBtn = document.getElementById("speakBtn");
+    const choiceBtns = document.getElementsByClassName("choice");
+
+    speakBtn.addEventListener("click", () => {speakQuestion(quizes[quizIndex].question)});
+    Array.from(choiceBtns).forEach(c => {
+        c.disabled = false;
+        c.classList.remove('correct', 'incorrect');
+        c.addEventListener('click', () => {handleChoice(c)});
+    });
+};
+
+function handleChoice (e) {
+    e.disabled = true;
+
+    if(e.textContent == quizes[quizIndex].answer) {
+        score++;
+        e.classList.add("correct");
+    } else {
+        e.classList.add("incorrect");
+    }
+    nextBtn.style.display = 'block';
+    const choiceBtns = document.getElementsByClassName("choice");
+    Array.from(choiceBtns).forEach( c => {
+        if(c.textContent == quizes[quizIndex].answer) {
+            c.classList.add("correct");
+        };
+     })
+};
 
 function speakQuestion (text) {
     const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-US";     // Language
-    speech.rate = 1;           // Speed (0.1 – 10)
-    speech.pitch = 1;          // Pitch (0 – 2)
-    speech.volume = 1;         // Volume (0 – 1)
-
     window.speechSynthesis.speak(speech);
-}
+};
 
-function showQuestion () {
-    let choices = JSON.parse(quizes[quizIndex].choices);
-    let choicesBox = '';
-    choices.forEach((c)=> {
-        choicesBox += `<button class="choice border rounded text-center fs-6 align-content-center d-block">${c}</button>`
-    });
-
-    questionAndAnswer.innerHTML = `
-                <div class="question m-3 fs-5 ">${count}. ${quizes[quizIndex].question} <button id="speakBtn" class='btn border'><i class="fa-solid fa-volume-high"></i></button></div>
-                <div class="choicesBox m-4 row">
-                    ${choicesBox}
-                </div>
-    `;
-    
-}
-
-function choiceAnswer () {
-    const speakBtn = document.getElementById("speakBtn");
-    speakBtn.addEventListener("click", () => {
-        speakQuestion(quizes[quizIndex].question);
+function sentData(ts) {
+    fetch('score.php', {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        body: JSON.stringify({ts:ts})
     })
+    // .then(res => res.text())
+    // .then(e => {
+    //     console.log(e);
+    // })
+    // .catch(err => console.error("Error sending data:", err));
+};
 
-    let choice = document.getElementsByClassName('choice'); 
-    Array.from(choice).forEach((c) => {
-    c.addEventListener("click", () => {
-    nextBtn.style.display = 'block';
-        if(c.textContent== quizes[quizIndex].answer) {
-            score++;
-        }
-        Array.from(choice).forEach((e) => {
-            e.disabled = true;
-            if(e.textContent == quizes[quizIndex].answer) {
-                e.classList.add("correct");
-            } else {
-                e.classList.add("incorrect");
-            }
-        });
-    });
-})
-}
+nextBtn.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+    if (quizes.length-1 > quizIndex) {
+        count++;
+        quizIndex++;
+        showQuestion();
+    } else {
 
-function showScore () {
+        restartQuiz();
+    }
+});
+
+function restartQuiz () {
     totalScore += score;
-    const scoreText = `
-        <div class="">
-            <div class="text fs-3 text-center my-4">Your scole is ${score} out of 10.</div>
-            <div class="totalScore fs-4 text-center my-4">Total Score - ${totalScore}</div>
-            <div class="d-flex justify-content-around my-4">
-                <button class="btn btn-primary w-25" id='playAgain'>Play Again.</button>
+    sentData(totalScore);
+    nextBtn.style.display = 'none';
+    const home = document.createElement("a");
+    home.href = 'home.php';
+    questionAndAnswer.innerHTML = `
+        <div class="text-center">
+            <div class="score fs-4">Your score is ${score} out of 10.</div>
+            <div id='totalScore' class="totalScore fs-5">Total Score -</div>
+            <div class="d-flex justify-content-around mt-4">
+                <button class="btn btn-primary w-25" id="playAgain">Play Again</button>
                 <button class="btn btn-primary w-25"><a href="home.php">Home</a></button>
             </div>
         </div>
     `;
-    questionAndAnswer.innerHTML = scoreText;
-    score = 0;
+    score =0;
+    count = 1;
     quizIndex = 0;
-    count=1;
+    quizes = [];
+    getTotalScore().then(score => {
+        document.getElementById("totalScore").innerText = `Your Total Score is - ${score}`;
+    })
+    const playAgain = document.getElementById("playAgain");
+    playAgain.addEventListener("click", () => { handelPlayAgain() });
 };
 
+function handelPlayAgain () {
+    questionAndAnswer.innerHTML = '';
+    totalScore = 0;
+    startQuiz();
+};
 
-nextBtn.addEventListener("click", () => {
-    window.speechSynthesis.cancel();
-    nextBtn.style.display = 'none';
-    if(quizes.length-1 > quizIndex ) {
-        quizIndex++;
-        count++;
-        showQuestion();
-        choiceAnswer();
-    } else {
-        showScore();
-        sentData(totalScore);
-        const playAgain = document.getElementById("playAgain");
-        playAgain.addEventListener('click', () => {
-            loadQuestions();
-            showQuestion();
-            choiceAnswer();
-        })
-        // console.log(score);
-    }
-})
-
-async function sentData(ts) {
-    const response = await fetch('score.php', {
-        'method' :"POST",
-        'headers': {"Content-Type": "application/json; charset=utf-8"},
-        'body' : JSON.stringify({ts: ts, name: 'user'})
-    })
-    const text = await response.text();
-    console.log(text);
-}
-async function load () {
+async function startQuiz() {
     await loadQuestions();
-    await showQuestion();
-    await choiceAnswer();
+    showQuestion();
+};
 
-    // await choiceAnswer();
-}
-load();
-
-
+startQuiz();
