@@ -14,7 +14,14 @@ if(empty($_SESSION['login'])) {
 // $res = $pdo->prepare($query);
 // $res->execute([$_SESSION['name']]);
 // $id = $res->fetch(PDO::FETCH_ASSOC);
+?>
 
+<?php 
+if($_SERVER['REQUEST_METHOD'] == 'POST') {
+    session_destroy();
+    header("Location: index.php");
+    exit();
+}
 ?>
 
 <div class="container">
@@ -71,11 +78,5 @@ if(empty($_SESSION['login'])) {
 
     </div>
 </div>
-<?php 
-if($_SERVER['REQUEST_METHOD'] == 'POST') {
-    session_destroy();
-    header("Location: index.php");
-    exit();
-}
-?>
+
 <?php include_once "helper/footer.php" ?>
