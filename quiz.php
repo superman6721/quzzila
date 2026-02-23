@@ -1,5 +1,5 @@
-<?php include_once 'helper/header.php' ?>
-
+<?php include_once 'helper/header.php'; ?>
+<?php include_once 'getQuestion.php'; ?>
 <div class="">
     <div class="quizApp border p-3 mx-auto mt-2 rounded shadow">
         <h4 class="text-center mb-2">Quzzila</h4>
@@ -20,5 +20,7 @@
 </div>
 
 <?php include_once 'helper/footer.php' ?>
-
+<script> 
+    let quizes = <?php echo json_encode($result)?>
+</script>
 <script src="script.js"></script>

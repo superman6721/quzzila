@@ -1,17 +1,16 @@
 const questionAndAnswer = document.getElementById('questionAndAnswer');
 const nextBtn = document.getElementById("nextBtn");
 
-let quizes = [];
 let quizIndex = 0;
 let count = 1;
 let score = 0;
 let totalScore =0;
 
-async function loadQuestions() {
-    const res = await fetch('getQuestion.php');
-    const data = await res.json();
-    quizes = data;    
-};
+// async function loadQuestions() {
+//     const res = await fetch('getQuestion.php');
+//     const data = await res.json();
+//     quizes = data;    
+// };
 
 async function getTotalScore() {
     const response = await fetch('totalScore.php');
@@ -112,12 +111,11 @@ function restartQuiz () {
                 <button class="btn btn-primary w-25" id="playAgain">Play Again</button>
                 <button class="btn btn-primary w-25"><a href="home.php">Home</a></button>
             </div>
-        </div>
+        </div>  
     `;
     score =0;
     count = 1;
     quizIndex = 0;
-    quizes = [];
     getTotalScore().then(score => {
         document.getElementById("totalScore").innerText = `Your Total Score is - ${score}`;
     })
@@ -129,10 +127,10 @@ function handelPlayAgain () {
     questionAndAnswer.innerHTML = '';
     totalScore = 0;
     startQuiz();
+    location.reload();
 };
 
 async function startQuiz() {
-    await loadQuestions();
     showQuestion();
 };
 

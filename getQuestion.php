@@ -12,27 +12,22 @@
     //     $res->execute([$d['question'], $d['answer'], $choices]);
     // }
 
-    
+
+
+
     function randomGen($min, $max, $quantity) {
         $numbers = range($min, $max);
         shuffle($numbers);
         return array_slice($numbers, 0, $quantity);
     }
 
-    $errorQuestion  = [676];
-    $num = randomGen(0,1000,3); 
-
-    foreach($num as $n) {
-        foreach($errorQuestion as $e) {
-            if ($e==$n) {
-                $num = randomGen(0, 1000, 10);
-            }
-        };
-    };
+    $num = randomGen(0,1000,10); 
     // $num = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     $result = [];
+    if($_GET['category']) {
+        $category = $_GET['category'];
     foreach($num as $n) {
-        $query = 'SELECT question, answer, choices, id FROM quizes WHERE id=?';
+        $query = "SELECT question, answer, choices, id FROM $category WHERE id=?";
         $res = $pdo->prepare($query);
         $res->execute([$n]);
         $data = $res->fetch(PDO::FETCH_ASSOC);
@@ -41,5 +36,6 @@
         $result[] = $data;
        }
     }
-echo json_encode($result);
+    }
+
 ?>

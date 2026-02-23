@@ -63,7 +63,36 @@ body {
 a{
   text-decoration: none;
   color: inherit;
-
+}
+.quizzCategory{
+  width: 130px;
+  height: 200px;
+  cursor: pointer;
+  /* background-image: url('images/images/animal.webp'); */
+  background-size: cover;
+  background-position: center;
+}
+.animal {
+  background-image: url('images/animal.webp');
+}
+.general {
+  background-image: url('images/general.webp');
+}
+.brain-teasers {
+  background-image: url('images/brain-teasers.webp');
+}
+.science-technology {
+  background-image: url('images/science-technology.webp');
+}
+.quizzCategoryBoxs::-webkit-scrollbar {
+  display: none;
+}
+.footer {
+  height: auto;
+  bottom: 0;
+  position: absolute;
+  color: var(--text-color);
+  background-color: var(--bg-color);
 }
 @media (min-width: 768px) {
     /* styles here */
